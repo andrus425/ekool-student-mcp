@@ -1,0 +1,52 @@
+{
+  "manifest_version": 3,
+  "name": "eKool Student MCP",
+  "version": "0.4.1",
+  "description": "Read eKool homework and attached files, recent grades and messages through a paired local MCP.",
+  "permissions": [
+    "storage",
+    "alarms"
+  ],
+  "host_permissions": [
+    "https://web.ekool.eu/*",
+    "https://family.ekool.eu/*",
+    "https://login.ekool.eu/*",
+    "https://accounts.google.com/v3/signin/accountchooser*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "options_page": "options.html",
+  "action": {
+    "default_title": "eKool Student MCP settings"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.ekool.eu/*",
+        "https://family.ekool.eu/*"
+      ],
+      "js": [
+        "user-activity.js",
+        "extract.js",
+        "attachments.js",
+        "content.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://login.ekool.eu/*",
+        "https://accounts.google.com/v3/signin/accountchooser*"
+      ],
+      "js": [
+        "user-activity.js",
+        "auth-policy.js",
+        "auth.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

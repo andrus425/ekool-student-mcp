@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>eKool Student MCP</title>
+<link rel="stylesheet" href="options.css"><main><h1>eKool Student MCP</h1>
+<p>Pairs this browser with your local MCP server. Your eKool login stays in this browser.</p>
+<p>Run <code>pair.ps1</code> from the integration folder, then paste the local pairing key below.</p>
+<label>Pairing key <input id="token" type="password" autocomplete="off" size="68"></label>
+<button id="save">Save pairing key</button><button id="disconnect">Disconnect</button><p id="status" role="status"></p>
+<h2>Automatic sign-in</h2>
+<label><input id="autoReauth" type="checkbox" style="display:inline;width:auto"> Recover expired eKool sessions using an existing Google login</label>
+<label>Exact Google account email <input id="account" type="email" autocomplete="off"></label>
+<button id="saveAuth">Save sign-in settings</button>
+<p>Only the configured account is selected, only in eKool's verified Google sign-in flow. Passwords, verification codes, consent screens and other accounts require your attention. No passwords or Google tokens are stored by this extension. Browser access includes the eKool login page and Google's account chooser for this purpose.</p>
+<p>The server can read homework and attached files, recent grades, journal notices and conversations. Opening conversations may mark messages read. The MCP starts Brave when needed and reuses it between requests. Codex finishes the browser session after its last eKool operation; a two-minute idle timeout is the fallback. Only an MCP-owned launch can close. Verification or user activity keeps the browser open.</p></main><script src="auth-policy.js"></script><script src="options.js"></script></html>

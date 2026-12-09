@@ -1,0 +1,34 @@
+{
+  "name": "ekool-student-mcp",
+  "version": "0.8.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "mammoth": "1.13.1",
+    "pdfjs-dist": "6.5.438",
+    "ws": "^8.23.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "linkedom": "^0.18.0"
+  },
+  "description": "Local eKool homework, attachments, grades and messages MCP with public GAG EduPage timetable tools",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@11.25.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/andrus425/ekool-student-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/andrus425/ekool-student-mcp/issues"
+  },
+  "homepage": "https://github.com/andrus425/ekool-student-mcp#readme"
+}

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "ekool-student-mcp",
+  "version": "0.8.1",
+  "description": "Read eKool homework and attached files, grades and messages, plus public GAG student, class and teacher timetables.",
+  "author": {
+    "name": "andrus425"
+  }
+}
