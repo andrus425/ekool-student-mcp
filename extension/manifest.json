@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "eKool Student MCP",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Read eKool homework and attached files, recent grades and messages through a paired local MCP.",
   "permissions": [
     "storage",
@@ -44,6 +44,7 @@
       "js": [
         "user-activity.js",
         "auth-policy.js",
+        "email-verification.js",
         "auth.js"
       ],
       "run_at": "document_idle"

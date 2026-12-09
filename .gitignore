@@ -15,3 +15,6 @@ attachments/
 *.webp
 .DS_Store
 Thumbs.db
+email-verification.json
+bridge.dpapi
+bridge.json

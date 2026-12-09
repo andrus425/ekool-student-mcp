@@ -1,7 +1,13 @@
 // Only reacts to explicit recovery requests from this paired extension.
-// No reading of passwords, cookies, tokens, localStorage or OTP values.
+// No reading of passwords, cookies, tokens or localStorage.
 chrome.runtime.onMessage.addListener((message,sender,respond)=>{
-  if(sender.id!==chrome.runtime.id || message.name!=='ekool_recover_auth')return;
+  if(sender.id!==chrome.runtime.id)return;
+  if(message.name==='ekool_submit_email_verification'){
+    Promise.resolve(globalThis.EkoolEmailVerification?.submit(message)||{status:'interaction_required',reason:'email_verification_unsupported'}).then(respond,()=>respond({status:'interaction_required',reason:'email_verification_not_submitted'}));return true;
+  }
+  if(message.name!=='ekool_recover_auth')return;
+  const challenge=globalThis.EkoolEmailVerification?.probe(message.account);
+  if(challenge){respond(challenge);return;}
   const text=document.body.textContent||'';
   if(document.querySelector('input[type="password"],input[autocomplete="one-time-code"],iframe[src*="recaptcha"]') || /verification code|verify it.?s you|2-step verification|kinnituskood|autentimiskood/i.test(text)) {
     respond({status:'interaction_required',reason:'verification_required'});return;

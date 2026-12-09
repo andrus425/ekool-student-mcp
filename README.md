@@ -2,7 +2,7 @@
 
 An unofficial, local [Model Context Protocol](https://modelcontextprotocol.io/) server for reading eKool student homework, attached files, recent grades and teacher messages. A paired Brave extension uses the login already held by your browser. The server also reads public Gustav Adolfi Gümnaasium (GAG) EduPage timetables.
 
-**Version:** server 0.8.1 · extension 0.4.1 · Node.js 24+.
+**Version:** server 0.9.0 · extension 0.5.0 · Node.js 24+.
 
 The authenticated eKool integration currently supports **Windows with Brave**. Public GAG timetable requests do not need a browser login. This project is independent of eKool, GAG, EduPage and OpenAI; website or authentication changes may require updates.
 
@@ -12,6 +12,7 @@ The authenticated eKool integration currently supports **Windows with Brave**. P
 - Homework attachments: teacher files and optional student uploads; PDF text and page images, Word `.docx` text, plain text and common image formats.
 - Recent feed grades and feedback, journal notices, conversation previews and loaded conversation messages.
 - On-demand Brave startup, optional exact-account Google session recovery, and reusable browser sessions with a `finish_session` tool and two-minute idle fallback.
+- Optional automatic eKool email verification through an explicitly configured local Gmail bridge.
 - Public GAG class, group, teacher and all-class timetables, with cancellation flags and explicit partial-scan reporting.
 - Local processing: no hosted school-data service or additional AI API key.
 
@@ -58,7 +59,13 @@ It copies the locally generated key without printing it. Open **eKool Student MC
 
 Automatic reauthentication is **off until you configure it**. In the extension options, enter your exact eKool-linked Google email address, enable recovery, and save the sign-in settings. There is no bundled user account or account guess.
 
-Recovery follows eKool's verified Google flow and selects only that configured account. It stops for passwords, verification codes, CAPTCHA, consent, missing accounts or unexpected destinations. Complete those steps directly in Brave, then retry. Microsoft recovery is not implemented. Browser authentication stays in the browser; this integration does not copy passwords, cookies or access/refresh tokens.
+Recovery follows eKool's verified Google flow and selects only that configured account. It stops for passwords, CAPTCHA, Google verification, consent, missing accounts or unexpected destinations. eKool email codes can be completed only when the separate optional feature below is configured. Complete those steps directly in Brave, then retry. Microsoft recovery is not implemented. Browser authentication stays in the browser; this integration does not copy passwords, cookies or access/refresh tokens.
+
+### Optional email verification
+
+See [EMAIL-VERIFICATION.md](EMAIL-VERIFICATION.md) to enable eKool email-code recovery using your own Gmail account. It is off by default. The broker reads a fresh, authenticated eKool message only during a recognised login challenge, submits its code to that same form, and continues the requested read. Codes and mail bodies are not returned to the model or logged. A setup helper can reuse a compatible local Gmail bridge, or import a connection from the supplied optional standalone Apps Script bridge.
+
+Upgrade to extension 0.5.0 and reload it and the eKool tab once. Restart the local broker/MCP after upgrading the server. No new browser host permissions are required.
 
 ### GAG timetable defaults
 

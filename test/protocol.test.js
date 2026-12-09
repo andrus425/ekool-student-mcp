@@ -39,5 +39,6 @@ test('real SDK handshake, discovery, argument validation, disconnected status an
     assert.equal(result.isError,false);
     const oldExtension=await client.callTool({name:'list_homework_attachments',arguments:{task_id:'42'}});assert.equal(JSON.parse(oldExtension.content[0].text).status,'extension_update_required');
     const arbitraryURL=await fetch(`http://127.0.0.1:${port}/read`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({name:'get_homework_attachment',args:{task_id:'42',attachment_id:'teacher_'+'a'.repeat(24),url:'http://127.0.0.1/'}})});assert.equal(arbitraryURL.status,400);
+    const arbitraryCode=await fetch(`http://127.0.0.1:${port}/read`,{method:'POST',headers:{Authorization:`Bearer ${token}`,'Content-Type':'application/json'},body:JSON.stringify({name:'submit_email_verification',args:{code:'123456'}})});assert.equal(arbitraryCode.status,400);
   } finally {ws?.close();await client.close();broker.kill();}
 });

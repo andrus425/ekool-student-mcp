@@ -7,6 +7,8 @@ import {downloadAttachment} from './attachment-download.js';
 import {materializeAttachment,extractFile} from './attachment-reader.js';
 import {createBrowserWake} from './browser.js';
 import {createManagedReader} from './managed-reader.js';
+import {createEmailRecovery,completeEmailRead} from './verification-mail.js';
+const recoverEmail=createEmailRecovery({directory:dataDir});
 let socket,capabilities=[];
 const pending = new Map();
 let nextId = 0;
@@ -25,7 +27,11 @@ const attachmentTools=['list_homework_attachments','get_homework_attachment'];
 async function readCall(call,timeout){
   if(attachmentTools.includes(call.name) && !capabilities.includes('homework_attachments_v1'))return {status:'extension_update_required',message:'Reload eKool Student MCP on brave://extensions, then reload the eKool tab. Pairing and permissions are unchanged.'};
   const deadline=Date.now()+Math.min(timeout||45000,45000);
-  const result=await callExtension(call,timeout);
+  let result=await callExtension(call,timeout);
+  if(result?.status==='email_verification_required'){
+    if(!capabilities.includes('email_verification_v1'))return {status:'interaction_required',reason:'email_verification_extension_update_required',message:'Reload the eKool extension and tab to enable optional email verification.'};
+    result=await completeEmailRead({call,challenge:result,recover:recoverEmail,callExtension,remaining:()=>Math.max(0,deadline-Date.now()-1000)});
+  }
   if(call.name!=='get_homework_attachment' || result?.status!=='ok')return result;
   const downloaded=await downloadAttachment(result.file,{timeout:Math.max(1,deadline-Date.now()-1000)});
   return materializeAttachment(downloaded,call.args,{directory:join(dataDir,'attachments'),extract:(path,kind,args)=>extractFile(path,kind,args,Math.max(1,Math.min(15000,deadline-Date.now()-500)))});
@@ -38,7 +44,7 @@ const authorized = value => {
 const server = http.createServer(async (req, res) => {
   const send = (code, value) => {res.writeHead(code, {'Content-Type':'application/json'}); res.end(JSON.stringify(value));};
   if (req.headers.host !== `127.0.0.1:${settings.port}` || req.headers.origin || !authorized(req.headers.authorization?.replace(/^Bearer /,''))) return send(403,{error:'Forbidden'});
-  if (req.url === '/status' && req.method === 'GET') return send(200,{extension_connected:connected(),bridge_version:6,bridge_sessions:1,browser_session:managedRead.status(),bridge_attachments:true,extension_attachments:capabilities.includes('homework_attachments_v1'),extension_cleanup:capabilities.includes('browser_cleanup_v1')});
+  if (req.url === '/status' && req.method === 'GET') return send(200,{extension_connected:connected(),bridge_version:6,bridge_sessions:1,bridge_email_verification:1,browser_session:managedRead.status(),bridge_attachments:true,extension_attachments:capabilities.includes('homework_attachments_v1'),extension_cleanup:capabilities.includes('browser_cleanup_v1'),extension_email_verification:capabilities.includes('email_verification_v1')});
   if (!['/call','/read'].includes(req.url) || req.method !== 'POST') return send(404,{error:'Not found'});
   let body = '';
   try {
@@ -71,7 +77,7 @@ server.on('upgrade',(req,socketHead,head)=>{
       if (!authenticated) {
         if (!authorized(message.token)) return ws.close();
         if (socket?.readyState===1) {ws.close(1008,'Another browser is already paired');return;}
-        clearTimeout(timer); authenticated=true; socket=ws;capabilities=Array.isArray(message.capabilities)?message.capabilities.filter(c=>['browser_cleanup_v1','homework_attachments_v1'].includes(c)):[]; ws.send(JSON.stringify({paired:true}));return;
+        clearTimeout(timer); authenticated=true; socket=ws;capabilities=Array.isArray(message.capabilities)?message.capabilities.filter(c=>['browser_cleanup_v1','homework_attachments_v1','email_verification_v1'].includes(c)):[]; ws.send(JSON.stringify({paired:true}));return;
       }
       const resolve=pending.get(message.id);
       if(resolve){pending.delete(message.id);resolve(message.result);}
